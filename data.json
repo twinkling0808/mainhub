@@ -1,5 +1,5 @@
 {
- "hub": {"title": "수업 허브", "theme": "blue"},
+ "hub": {"title": "Main Hub", "theme": "blue"},
  "subjects": [
   {"id": "sec001", "slug": "secretary", "name": "비서학", "term": "2026 2학기", "intro": "", "short": "", "theme": "blue", "icon": "📘", "mode": "icon", "img": "", "sites": []},
   {"id": "sim001", "slug": "officesim", "name": "오피스시뮬레이션", "term": "2026 2학기", "intro": "", "short": "", "theme": "mint", "icon": "🖥️", "mode": "icon", "img": "", "sites": []}

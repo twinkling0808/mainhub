@@ -180,7 +180,7 @@ function viewPersonal(){
 function viewSubject(sl){
  const s=subjBySlug(sl);if(!s){location.hash="#/c";return"";}
  setTheme(s.theme);
- return banner(s.theme,'<div class="top"><a class="back" href="#/c">← '+esc(D.hub.title)+'</a><button class="ib" data-a="qrsubj" data-id="'+esc(s.id)+'" aria-label="QR">'+SVG_QR+'</button></div>'+
+ return banner(s.theme,'<div class="top"><a class="back" href="#/c">← 수업용</a><button class="ib" data-a="qrsubj" data-id="'+esc(s.id)+'" aria-label="QR">'+SVG_QR+'</button></div>'+
   '<div class="cover">'+ico(s)+'</div>'+(s.term?'<div class="term">'+esc(s.term)+'</div>':'')+'<h1 class="h1">'+esc(s.name)+'</h1>'+(s.intro?'<div class="intro">'+esc(s.intro)+'</div>':''))+
   '<div class="wrap main">'+rowsHtml(s.sites)+'</div>';
 }
