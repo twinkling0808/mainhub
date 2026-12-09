@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .row .n{font-size:20px;font-weight:800}
 .row .d{font-size:14px;color:var(--sub);margin-top:2px}
 .qb{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
-.empty{color:var(--sub);text-align:center;padding:48px 0;font-size:34px}
+.empty{display:block;color:var(--acc);text-align:center;padding:44px 0;font-size:40px;font-weight:300;line-height:1}
 /* settings */
 .sbar{background:var(--ban);color:var(--onb);padding:22px 0}
 .sbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -166,23 +166,23 @@ function viewClass(){
  const k=D.hub.theme;setTheme(k);
  const cards=D.subjects.map(s=>'<a class="scard" href="#/s/'+esc(s.slug)+'"><div class="ico">'+ico(s)+'</div><div class="tt"><div class="n">'+esc(s.name)+'</div><div class="m"><span class="dot" style="background:'+th(s.theme).ban+'"></span>'+esc(s.term)+'</div></div><span class="arrow">→</span></a>').join("");
  return banner(k,'<div class="top"><a class="back" href="#/">←</a><span></span></div><h1 class="h1">수업용</h1>',true)+
- '<div class="wrap main"><div class="grid">'+(cards||'<div class="empty">＋</div>')+'</div></div>';
+ '<div class="wrap main"><div class="grid">'+(cards||'<a class="empty" href="#/settings" data-a="goset" data-v="class" data-id="" aria-label="추가">＋</a>')+'</div></div>';
 }
-function rowsHtml(list){
- if(!list.length)return '<div class="empty">＋</div>';
+function rowsHtml(list,mode,id){
+ if(!list.length)return '<a class="empty" href="#/settings" data-a="goset" data-v="'+mode+'" data-id="'+(id||'')+'" aria-label="추가">＋</a>';
  return '<div class="rows">'+list.map(x=>{const u=siteUrl(x);return '<div class="row"><div class="ico">'+ico(x)+'</div><div class="tt"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="d">'+esc(x.desc)+'</div>':'')+'</div>'+
   (u?'<button class="qb" data-a="qr" data-id="'+esc(x.id)+'" aria-label="QR">'+SVG_QR+'</button><a class="arrow" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="열기">→</a>':'')+'</div>'}).join("")+'</div>';
 }
 function viewPersonal(){
  const k=D.hub.theme;setTheme(k);
- return banner(k,'<div class="top"><a class="back" href="#/">←</a><span></span></div><h1 class="h1">개인용</h1>',true)+'<div class="wrap main">'+rowsHtml(D.personal)+'</div>';
+ return banner(k,'<div class="top"><a class="back" href="#/">←</a><span></span></div><h1 class="h1">개인용</h1>',true)+'<div class="wrap main">'+rowsHtml(D.personal,"personal")+'</div>';
 }
 function viewSubject(sl){
  const s=subjBySlug(sl);if(!s){location.hash="#/c";return"";}
  setTheme(s.theme);
  return banner(s.theme,'<div class="top"><a class="back" href="#/c">← 수업용</a><button class="ib" data-a="qrsubj" data-id="'+esc(s.id)+'" aria-label="QR">'+SVG_QR+'</button></div>'+
   '<div class="cover">'+ico(s)+'</div>'+(s.term?'<div class="term">'+esc(s.term)+'</div>':'')+'<h1 class="h1">'+esc(s.name)+'</h1>'+(s.intro?'<div class="intro">'+esc(s.intro)+'</div>':''))+
-  '<div class="wrap main">'+rowsHtml(s.sites)+'</div>';
+  '<div class="wrap main">'+rowsHtml(s.sites,"class",s.id)+'</div>';
 }
 
 /* ---------- settings ---------- */
@@ -285,7 +285,8 @@ document.addEventListener("click",e=>{
  const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
  if(a==="qr"){const list=location.hash.indexOf("/p")>=0?D.personal:(subjBySlug(decodeURIComponent((location.hash.split("/s/")[1]||"")))||{sites:[]}).sites;const x=list.find(z=>z.id===id);if(x)showQR(x.name,x,siteUrl(x));return;}
  if(a==="qrsubj"){const s=subj(id);if(s)showQR(s.name,s,subjUrl(s));return;}
- if(a==="mode"){ui.mode=v;ui.sel="hub";ui.editS=ui.editT=false;ui.chk=new Set();resetForm();render();return;}
+ if(a==="goset"){e.preventDefault();ui.mode=v;ui.sel=id||(v==="personal"?"p":"hub");ui.editS=ui.editT=false;ui.chk=new Set();resetForm();location.hash="#/settings";return;}
+ if(a==="mode"){ui.mode=v;ui.sel=v==="personal"?"p":"hub";ui.editS=ui.editT=false;ui.chk=new Set();resetForm();render();return;}
  if(a==="sel"){ui.sel=b.dataset.id2;ui.editT=false;ui.chk=new Set();resetForm();render();return;}
  if(a==="tog"){ui[v]=!ui[v];ui.chk=new Set();if(v==="editS")ui.editT=false;if(v==="editT")ui.editS=false;resetForm();render();return;}
  if(a==="chksubj"||a==="chksite"){e.stopPropagation();ui.chk.has(id)?ui.chk.delete(id):ui.chk.add(id);render();return;}
