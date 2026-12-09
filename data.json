@@ -72,6 +72,16 @@
    "icon": "🎵",
    "mode": "icon",
    "img": ""
+  },
+  {
+   "id": "kn16eo",
+   "name": "홈트",
+   "short": "",
+   "long": "https://home-workout-app.twinkling0808.workers.dev",
+   "desc": "",
+   "icon": "🎯",
+   "mode": "icon",
+   "img": ""
   }
  ]
 }
