@@ -28,18 +28,7 @@
    "icon": "🖥️",
    "mode": "icon",
    "img": "",
-   "sites": [
-    {
-     "id": "pfeed",
-     "name": "AI 과제 피드백",
-     "short": "",
-     "long": "https://twinkling0808.github.io/docsfeedback/",
-     "desc": "AI 문서 피드백",
-     "icon": "🧠",
-     "mode": "icon",
-     "img": ""
-    }
-   ]
+   "sites": []
   }
  ],
  "personal": [
@@ -70,6 +59,16 @@
    "long": "https://twinkling0808.github.io/harmonia/",
    "desc": "합창단 악보 보관·연습",
    "icon": "🎵",
+   "mode": "icon",
+   "img": ""
+  },
+  {
+   "id": "pfeed",
+   "name": "AI 과제 피드백",
+   "short": "",
+   "long": "https://twinkling0808.github.io/docsfeedback/",
+   "desc": "AI 문서 피드백",
+   "icon": "🧠",
    "mode": "icon",
    "img": ""
   }
