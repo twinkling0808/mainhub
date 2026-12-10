@@ -57,7 +57,7 @@ function viewHub(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<div class="li rel"><a class="cover" href="index.html#/s/'+esc(s.slug)+'" aria-label="'+esc(s.name)+'"></a><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div><button class="qb" data-a="hubqr" data-k="subj" data-id="'+esc(s.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
  const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div><button class="qb" data-a="hubqr" data-k="site" data-id="'+esc(x.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
- return '<div class="page"><div class="bar"><span></span><a class="gear" href="#/settings" aria-label="Settings">'+GEAR+'</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>Hub</h1></div>'+
+ return '<div class="page"><div class="bar"><span></span><a class="gear" href="#/settings" aria-label="Settings">'+GEAR+'</a></div><div class="head"><h1>'+esc(D.hub.title)+'</h1></div>'+
   '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
 }
