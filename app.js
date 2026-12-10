@@ -45,10 +45,12 @@ const siteUrl=x=>safeUrl(x.short)||safeUrl(x.long);
 const num=i=>String(i+1).padStart(2,"0");
 
 /* ---------- student / public view ---------- */
+function isOwnerDevice(){try{return localStorage.getItem("hub_owner")==="1";}catch(e){return false;}}
+if(OWNER){try{localStorage.setItem("hub_owner","1");}catch(e){}}
 function viewSubject(s){
  setTheme(s.theme);
  const sites=(s.sites||[]).filter(x=>siteUrl(x));
- return '<div class="page"><div class="bar"></div><div class="head"><div class="term"><i></i>'+esc(s.term||"")+'</div><h1>'+esc(s.name)+'</h1>'+(s.intro?'<div class="intro">'+esc(s.intro)+'</div>':'')+'</div><div class="list">'+
+ return '<div class="page"><div class="bar">'+(isOwnerDevice()?'<a class="back" href="hub.html#/s/'+esc(s.id)+'">'+BK+'Hub</a>':'')+'</div><div class="head"><div class="term"><i></i>'+esc(s.term||"")+'</div><h1>'+esc(s.name)+'</h1>'+(s.intro?'<div class="intro">'+esc(s.intro)+'</div>':'')+'</div><div class="list">'+
   sites.map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener"><div class="t"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("")+'</div></div>';
 }
 
