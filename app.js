@@ -34,6 +34,8 @@ document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG"|
 const tag=x=>x.kind==="apk"?'<span class="tag">APK</span>':"";
 function setTheme(k){const t=th(k),r=document.documentElement.style;["bg","ink","sub","acc","line"].forEach(p=>r.setProperty("--"+p,t[p]));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.bg;}
 const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const QRI='<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5h-2.5zM14.5 20.5h2M20.5 18v2.5"/></svg>';
 const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const base=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"index.html";
 const subj=id=>D.subjects.find(s=>s.id===id);
@@ -47,15 +49,15 @@ function viewSubject(s){
  setTheme(s.theme);
  const sites=(s.sites||[]).filter(x=>siteUrl(x));
  return '<div class="page"><div class="bar"></div><div class="head"><div class="term"><i></i>'+esc(s.term||"")+'</div><h1>'+esc(s.name)+'</h1>'+(s.intro?'<div class="intro">'+esc(s.intro)+'</div>':'')+'</div><div class="list">'+
-  sites.map((x,i)=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener"><span class="no">'+num(i)+'</span><div class="t"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("")+'</div></div>';
+  sites.map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener"><div class="t"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("")+'</div></div>';
 }
 
 /* ---------- owner: hub ---------- */
 function viewHub(){
  setTheme(D.hub.theme);
- const subs=D.subjects.map(s=>'<a class="li" href="index.html#/s/'+esc(s.slug)+'"><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div>'+CH+'</a>').join("");
- const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener">'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("");
- return '<div class="page"><div class="bar"><span></span><a class="txt" href="#/settings">Settings</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>Hub</h1></div>'+
+ const subs=D.subjects.map(s=>'<div class="li rel"><a class="cover" href="index.html#/s/'+esc(s.slug)+'" aria-label="'+esc(s.name)+'"></a><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div><button class="qb" data-a="hubqr" data-k="subj" data-id="'+esc(s.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
+ const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div><button class="qb" data-a="hubqr" data-k="site" data-id="'+esc(x.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
+ return '<div class="page"><div class="bar"><span></span><a class="gear" href="#/settings" aria-label="Settings">'+GEAR+'</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>Hub</h1></div>'+
   '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
 }
@@ -84,7 +86,7 @@ function kindRows(x){
 function sitesBlock(list,title,personal){
  const rows=list.map((x,i)=>{
   const open=ui.open===x.id;
-  let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'<span class="no">'+num(i)+'</span>')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
+  let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
   if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+(personal?kindRows(x):'')+
    '<div class="acts"><button data-a="sitemove" data-v="-1" data-id="'+esc(x.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="sitemove" data-v="1" data-id="'+esc(x.id)+'"'+(i===list.length-1?' disabled':'')+'>아래로</button><button data-a="siteqr" data-id="'+esc(x.id)+'">QR</button><button class="danger" data-a="sitedel" data-id="'+esc(x.id)+'">삭제</button><button data-a="closesite" style="margin-left:auto;color:var(--ink);font-weight:600">완료</button></div></div>';
   return h+'</div>';
@@ -155,6 +157,7 @@ document.addEventListener("click",e=>{
  const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
  const hs=location.hash;
  if(a==="save"){save();return;}
+ if(a==="hubqr"){if(b.dataset.k==="subj"){const s=subj(id);if(s)showQR(s.name,subjUrl(s));}else{const x=D.personal.find(z=>z.id===id);if(x)showQR(x.name,siteUrl(x));}return;}
  if(a==="hubtheme"){D.hub.theme=v;dirty();render();return;}
  if(a==="stheme"){const s=subj(decodeURIComponent(hs.slice(13)));if(s){s.theme=v;dirty();render();}return;}
  if(a==="addsubj"){const s={id:uid(),slug:"",name:"새 과목",term:"",intro:"",short:"",theme:"blue",sites:[]};s.slug=slugFor(s.name);D.subjects.push(s);dirty();location.hash="#/settings/s/"+s.id;return;}
