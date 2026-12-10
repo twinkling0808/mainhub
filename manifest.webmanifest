@@ -2,7 +2,7 @@
   "name": "Ayla's Main Hub",
   "short_name": "Main Hub",
   "description": "수업용·개인용 사이트 모음",
-  "start_url": "./",
+  "start_url": "hub.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FAF8F4",
