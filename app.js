@@ -87,7 +87,7 @@ function sitesBlock(list,title,personal){
  const rows=list.map((x,i)=>{
   const open=ui.open===x.id;
   let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
-  if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+(personal?kindRows(x):'')+
+  if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+(personal?kindRows(x):'')+stamp(x)+
    '<div class="acts"><button data-a="sitemove" data-v="-1" data-id="'+esc(x.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="sitemove" data-v="1" data-id="'+esc(x.id)+'"'+(i===list.length-1?' disabled':'')+'>아래로</button><button data-a="siteqr" data-id="'+esc(x.id)+'">QR</button><button class="danger" data-a="sitedel" data-id="'+esc(x.id)+'">삭제</button><button data-a="closesite" style="margin-left:auto;color:var(--ink);font-weight:600">완료</button></div></div>';
   return h+'</div>';
  }).join("");
@@ -148,7 +148,7 @@ function showQR(title,url){
 }
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
 function metaOf(){const m=location.hash.match(/^#\/settings\/s\/(.+)$/);return m?subj(decodeURIComponent(m[1])):null;}
-function dirty(){const m=metaOf();(ui.touched=ui.touched||[]).push(m||D.hub);ui.dirty=true;const b=document.querySelector(".save");if(b)b.classList.remove("hide");}
+function dirty(){const m=metaOf();(ui.touched=ui.touched||[]).push(m||D.hub);if(ui.open){const o=curList().find(z=>z.id===ui.open);if(o)ui.touched.push(o);}ui.dirty=true;const b=document.querySelector(".save");if(b)b.classList.remove("hide");}
 function slugFor(name){let b=SLUGS[name]||("s"+uid());let s=b,n=2;while(D.subjects.some(x=>x.slug===s))s=b+n++;return s;}
 function move(arr,item,d){const i=arr.indexOf(item),j=i+d;if(i<0||j<0||j>=arr.length)return;arr.splice(i,1);arr.splice(j,0,item);}
 
@@ -166,7 +166,7 @@ document.addEventListener("click",e=>{
  if(a==="subjmove"){const s=subj(id);move(D.subjects,s,+v);dirty();render();return;}
  if(a==="subjdel"){const s=subj(id);if(s&&confirm("‘"+s.name+"’ 과목을 삭제할까요?")){D.subjects=D.subjects.filter(x=>x!==s);dirty();location.hash="#/settings";}return;}
  if(a==="subjqr"){const s=subj(id);if(s)showQR(s.name,subjUrl(s));return;}
- if(a==="addsite"){const l=curList(),x={id:uid(),name:"",short:"",long:"",desc:""};l.push(x);ui.open=x.id;dirty();render();return;}
+ if(a==="addsite"){const l=curList(),x={id:uid(),created:today(),name:"",short:"",long:"",desc:""};l.push(x);ui.open=x.id;dirty();render();return;}
  if(a==="opensite"){ui.open=ui.open===id?null:id;render();return;}
  if(a==="closesite"){const x=curList().find(z=>z.id===ui.open);if(x&&(!x.name.trim()||(!safeUrl(x.short)&&!safeUrl(x.long)))){toast("이름과 주소를 적어 주세요");return;}ui.open=null;render();return;}
  if(a==="sitemove"){const l=curList(),x=l.find(z=>z.id===id);move(l,x,+v);dirty();render();return;}
