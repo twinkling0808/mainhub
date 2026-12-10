@@ -55,7 +55,7 @@ function viewHub(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<a class="li" href="index.html#/s/'+esc(s.slug)+'"><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div>'+CH+'</a>').join("");
  const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener">'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("");
- return '<div class="page"><div class="bar"><span></span><a class="txt" href="#/settings">설정</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>허브</h1></div>'+
+ return '<div class="page"><div class="bar"><span></span><a class="txt" href="#/settings">Settings</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>Hub</h1></div>'+
   '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
 }
@@ -67,14 +67,14 @@ function fld(label,attrs,val,ph){return '<div class="fld"><label>'+label+'</labe
 function viewSettings(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<a class="li" href="#/settings/s/'+esc(s.id)+'"><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n" style="font-size:16px">'+esc(s.name)+'</div></div>'+CH+'</a>').join("");
- return '<div class="page">'+sbar("#/","허브")+'<div class="head"><h1>설정</h1></div>'+
+ return '<div class="page">'+sbar("#/","Hub")+'<div class="head"><h1>Settings</h1></div>'+
   '<div class="list"><a class="li" href="#/settings/hub"><div class="t"><div class="n" style="font-size:16px">허브 이름 · 색</div></div>'+CH+'</a></div>'+
   '<div class="sec"><span>과목</span><button class="lnk" data-a="addsubj">+ 과목 추가</button></div><div class="list">'+subs+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list"><a class="li" href="#/settings/personal"><div class="t"><div class="n" style="font-size:16px">웹앱 · APK</div><div class="m">'+D.personal.length+'개</div></div>'+CH+'</a></div></div>';
 }
 function viewHubSettings(){
  setTheme(D.hub.theme);
- return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>허브</h1></div><div class="list">'+fld("허브 이름",'data-p="title"',D.hub.title)+'<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(D.hub.theme,"hubtheme")+'</div></div>';
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Hub</h1></div><div class="list">'+fld("허브 이름",'data-p="title"',D.hub.title)+'<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(D.hub.theme,"hubtheme")+'</div></div>';
 }
 function kindRows(x){
  const k=x.kind==="apk"?"apk":"web";
@@ -95,7 +95,7 @@ function viewSubjectSettings(id){
  const s=subj(id);if(!s){location.hash="#/settings";return"";}
  setTheme(s.theme);
  const i=D.subjects.indexOf(s);
- return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>'+esc(s.name)+'</h1></div><div class="list">'+
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>'+esc(s.name)+'</h1></div><div class="list">'+
   fld("과목 이름",'data-s="name"',s.name)+fld("학기",'data-s="term"',s.term)+fld("한 줄 소개 (선택)",'data-s="intro"',s.intro)+fld("짧은 주소 (선택)",'data-s="short"',s.short,"url.kr/…")+
   '<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(s.theme,"stheme")+
   '<div class="acts"><a class="lnk" href="index.html#/s/'+esc(s.slug)+'" style="font-weight:500;color:var(--sub)">학생 화면 보기</a><button data-a="subjqr" data-id="'+esc(s.id)+'">QR</button><button data-a="subjmove" data-v="-1" data-id="'+esc(s.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="subjmove" data-v="1" data-id="'+esc(s.id)+'"'+(i===D.subjects.length-1?' disabled':'')+'>아래로</button><button class="danger" data-a="subjdel" data-id="'+esc(s.id)+'">삭제</button></div></div>'+
@@ -103,7 +103,7 @@ function viewSubjectSettings(id){
 }
 function viewPersonalSettings(){
  setTheme(D.hub.theme);
- return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>Personal</h1></div>'+sitesBlock(D.personal,"사이트",true)+'</div>';
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Personal</h1></div>'+sitesBlock(D.personal,"사이트",true)+'</div>';
 }
 
 /* ---------- render / route ---------- */
