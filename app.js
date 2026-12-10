@@ -124,6 +124,7 @@ function render(){
   else if(h.indexOf("/settings/s/")===0)out=viewSubjectSettings(decodeURIComponent(h.slice(12)));
   else out=viewHub();
  }
+ if(OWNER&&h.indexOf("/settings")===0){const st=stamp(h.indexOf("/settings/s/")===0?metaOf():D.hub);const i=out.lastIndexOf("</div>");out=out.slice(0,i)+st+out.slice(i);}
  app.innerHTML=out;
 }
 window.addEventListener("hashchange",()=>{ui.open=null;render();window.scrollTo(0,0);});
@@ -146,7 +147,8 @@ function showQR(title,url){
  ov.querySelector("button").onclick=()=>{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="QR-"+title.replace(/[\\/:*?"<>|]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();};
 }
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
-function dirty(){ui.dirty=true;const b=document.querySelector(".save");if(b)b.classList.remove("hide");}
+function metaOf(){const m=location.hash.match(/^#\/settings\/s\/(.+)$/);return m?subj(decodeURIComponent(m[1])):null;}
+function dirty(){const m=metaOf();(ui.touched=ui.touched||[]).push(m||D.hub);ui.dirty=true;const b=document.querySelector(".save");if(b)b.classList.remove("hide");}
 function slugFor(name){let b=SLUGS[name]||("s"+uid());let s=b,n=2;while(D.subjects.some(x=>x.slug===s))s=b+n++;return s;}
 function move(arr,item,d){const i=arr.indexOf(item),j=i+d;if(i<0||j<0||j>=arr.length)return;arr.splice(i,1);arr.splice(j,0,item);}
 
@@ -160,7 +162,7 @@ document.addEventListener("click",e=>{
  if(a==="hubqr"){if(b.dataset.k==="subj"){const s=subj(id);if(s)showQR(s.name,subjUrl(s));}else{const x=D.personal.find(z=>z.id===id);if(x)showQR(x.name,siteUrl(x));}return;}
  if(a==="hubtheme"){D.hub.theme=v;dirty();render();return;}
  if(a==="stheme"){const s=subj(decodeURIComponent(hs.slice(13)));if(s){s.theme=v;dirty();render();}return;}
- if(a==="addsubj"){const s={id:uid(),slug:"",name:"새 과목",term:"",intro:"",short:"",theme:"blue",sites:[]};s.slug=slugFor(s.name);D.subjects.push(s);dirty();location.hash="#/settings/s/"+s.id;return;}
+ if(a==="addsubj"){const s={id:uid(),created:today(),slug:"",name:"새 과목",term:"",intro:"",short:"",theme:"blue",sites:[]};s.slug=slugFor(s.name);D.subjects.push(s);dirty();location.hash="#/settings/s/"+s.id;return;}
  if(a==="subjmove"){const s=subj(id);move(D.subjects,s,+v);dirty();render();return;}
  if(a==="subjdel"){const s=subj(id);if(s&&confirm("‘"+s.name+"’ 과목을 삭제할까요?")){D.subjects=D.subjects.filter(x=>x!==s);dirty();location.hash="#/settings";}return;}
  if(a==="subjqr"){const s=subj(id);if(s)showQR(s.name,subjUrl(s));return;}
@@ -200,7 +202,10 @@ function askToken(){
   ov.addEventListener("click",k=>{if(k.target===ov){ov.remove();res("");}});
  });
 }
+function today(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function stamp(o){if(!o)return"";const f=v=>(v||"").replace(/-/g,".");const c=(o.created||"").slice(0,7),u=o.updated||"";if(!c&&!u)return"";return '<div class="stamp">'+(c?'만듦 '+f(c):'')+(c&&u?' · ':'')+(u?'수정 '+f(u):'')+'</div>';}
 async function save(){
+ (ui.touched||[]).forEach(o=>{o.updated=today();});ui.touched=[];
  let tk="";try{tk=localStorage.getItem("hub_token")||"";}catch(e){}
  if(!tk){tk=await askToken();if(!tk)return;}
  const api="https://api.github.com/repos/"+REPO+"/contents/data.json";
