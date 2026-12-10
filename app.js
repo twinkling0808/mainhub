@@ -40,6 +40,7 @@ const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const base=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"index.html";
 const subj=id=>D.subjects.find(s=>s.id===id);
 const subjBySlug=sl=>D.subjects.find(s=>s.slug===sl);
+function appLink(x){const fb=siteUrl(x);if(x.kind==="apk"&&x.scheme&&x.pkg&&/Android/i.test(navigator.userAgent))return{h:"intent://open#Intent;scheme="+x.scheme+";package="+x.pkg+";S.browser_fallback_url="+encodeURIComponent(fb)+";end",t:""};return{h:fb,t:' target="_blank" rel="noopener"'};}
 const subjUrl=s=>s.short?safeUrl(s.short):base()+"#/s/"+s.slug;
 const siteUrl=x=>safeUrl(x.short)||safeUrl(x.long);
 const num=i=>String(i+1).padStart(2,"0");
@@ -58,7 +59,7 @@ function viewSubject(s){
 function viewHub(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<div class="li rel"><a class="cover" href="#/s/'+esc(s.id)+'" aria-label="'+esc(s.name)+'"></a><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div>'+CH+'</div>').join("");
- const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</div>').join("");
+ const per=D.personal.filter(x=>siteUrl(x)).map(x=>{const L=appLink(x);return '<div class="li rel"><a class="cover" href="'+esc(L.h)+'"'+L.t+' aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</div>';}).join("");
  return '<div class="page"><div class="bar"><span></span><a class="gear" href="#/settings" aria-label="Settings">'+GEAR+'</a></div><div class="head"><h1>'+esc(D.hub.title)+'</h1></div>'+
   '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
