@@ -55,11 +55,20 @@ function viewSubject(s){
 /* ---------- owner: hub ---------- */
 function viewHub(){
  setTheme(D.hub.theme);
- const subs=D.subjects.map(s=>'<div class="li rel"><a class="cover" href="index.html#/s/'+esc(s.slug)+'" aria-label="'+esc(s.name)+'"></a><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div><button class="qb" data-a="hubqr" data-k="subj" data-id="'+esc(s.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
- const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div><button class="qb" data-a="hubqr" data-k="site" data-id="'+esc(x.id)+'" aria-label="QR">'+QRI+'</button>'+CH+'</div>').join("");
+ const subs=D.subjects.map(s=>'<div class="li rel"><a class="cover" href="#/s/'+esc(s.id)+'" aria-label="'+esc(s.name)+'"></a><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div>'+CH+'</div>').join("");
+ const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a>'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</div>').join("");
  return '<div class="page"><div class="bar"><span></span><a class="gear" href="#/settings" aria-label="Settings">'+GEAR+'</a></div><div class="head"><h1>'+esc(D.hub.title)+'</h1></div>'+
   '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
+}
+
+function viewHubSubject(id){
+ const s=subj(id);if(!s)return viewHub();
+ setTheme(s.theme);
+ const qb=(k,i)=>'<button class="qb" data-a="hubqr" data-k="'+k+'" data-sid="'+esc(s.id)+'" data-id="'+esc(i)+'" aria-label="QR">'+QRI+'</button>';
+ const sites=(s.sites||[]).filter(x=>siteUrl(x)).map(x=>'<div class="li rel"><a class="cover" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener" aria-label="'+esc(x.name)+'"></a><div class="t"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+qb("ssite",x.id)+CH+'</div>').join("");
+ const stu='<div class="li rel"><a class="cover" href="index.html#/s/'+esc(s.slug)+'" target="_blank" rel="noopener" aria-label="학생 화면"></a><div class="t"><div class="n">학생 화면</div></div>'+qb("subj",s.id)+CH+'</div>';
+ return '<div class="page"><div class="bar"><a class="back" href="#/">'+BK+'Hub</a></div><div class="head"><div class="term"><i></i>'+esc(s.term||"")+'</div><h1>'+esc(s.name)+'</h1></div><div class="list">'+stu+sites+'</div></div>';
 }
 
 /* ---------- owner: settings ---------- */
@@ -122,6 +131,7 @@ function render(){
   else if(h==="/settings/hub")out=viewHubSettings();
   else if(h==="/settings/personal")out=viewPersonalSettings();
   else if(h.indexOf("/settings/s/")===0)out=viewSubjectSettings(decodeURIComponent(h.slice(12)));
+  else if(h.indexOf("/s/")===0)out=viewHubSubject(decodeURIComponent(h.slice(3)));
   else out=viewHub();
  }
  if(OWNER&&h.indexOf("/settings")===0){const st=stamp(h.indexOf("/settings/s/")===0?metaOf():D.hub);const i=out.lastIndexOf("</div>");out=out.slice(0,i)+st+out.slice(i);}
@@ -159,7 +169,7 @@ document.addEventListener("click",e=>{
  const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
  const hs=location.hash;
  if(a==="save"){save();return;}
- if(a==="hubqr"){if(b.dataset.k==="subj"){const s=subj(id);if(s)showQR(s.name,subjUrl(s));}else{const x=D.personal.find(z=>z.id===id);if(x)showQR(x.name,siteUrl(x));}return;}
+ if(a==="hubqr"){const s=subj(b.dataset.sid||id);if(b.dataset.k==="subj"){if(s)showQR(s.name,subjUrl(s));}else{const x=s&&(s.sites||[]).find(z=>z.id===id);if(x)showQR(x.name,siteUrl(x));}return;}
  if(a==="hubtheme"){D.hub.theme=v;dirty();render();return;}
  if(a==="stheme"){const s=subj(decodeURIComponent(hs.slice(13)));if(s){s.theme=v;dirty();render();}return;}
  if(a==="addsubj"){const s={id:uid(),created:today(),slug:"",name:"새 과목",term:"",intro:"",short:"",theme:"blue",sites:[]};s.slug=slugFor(s.name);D.subjects.push(s);dirty();location.hash="#/settings/s/"+s.id;return;}
