@@ -22,15 +22,15 @@ const th=k=>T[k]||T.blue;
 const imgOk=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
 function iconSrc(x){
  const u=safeUrl(x.long)||safeUrl(x.short);if(!u)return[];
- try{const o=new URL(u);if(o.hostname==="url.kr")return[];return[o.origin+"/apple-touch-icon.png",o.origin+"/favicon.ico"];}catch(e){return[];}
+ try{const o=new URL(u);if(o.hostname==="url.kr")return[];const d=o.origin+o.pathname.replace(/[^\/]*$/,"");return[d+"apple-touch-icon.png",d+"icon-192.png",d+"favicon.ico",o.origin+"/apple-touch-icon.png",o.origin+"/favicon.ico"];}catch(e){return[];}
 }
 function iconHtml(x){
  const l=esc((x.name||"?").trim().charAt(0).toUpperCase());
  if(imgOk(x.img))return '<span class="ai"><img alt="" src="'+x.img+'"></span>';
  const us=x.kind==="apk"?[]:iconSrc(x);
- return '<span class="ai" data-l="'+l+'">'+(us.length?'<img alt="" src="'+esc(us[0])+'" data-n="1" data-u="'+esc(us[1]||"")+'">':l)+'</span>';
+ return '<span class="ai" data-l="'+l+'">'+(us.length?'<img alt="" src="'+esc(us[0])+'" data-n="0" data-u="'+esc(us.join("|"))+'">':l)+'</span>';
 }
-document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG"||!i.dataset.n)return;if(i.dataset.n==="1"&&i.dataset.u){i.dataset.n="2";i.src=i.dataset.u;return;}const p=i.parentNode;if(p)p.textContent=p.dataset.l||"";},true);
+document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG"||!i.dataset.u)return;const L=i.dataset.u.split("|"),n=+i.dataset.n+1;if(n<L.length){i.dataset.n=n;i.src=L[n];return;}const p=i.parentNode;if(p)p.textContent=p.dataset.l||"";},true);
 const tag=x=>x.kind==="apk"?'<span class="tag">APK</span>':"";
 function setTheme(k){const t=th(k),r=document.documentElement.style;["bg","ink","sub","acc","line"].forEach(p=>r.setProperty("--"+p,t[p]));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.bg;}
 const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
