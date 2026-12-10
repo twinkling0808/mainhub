@@ -19,6 +19,19 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const uid=()=>Math.random().toString(36).slice(2,8);
 const safeUrl=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:""}catch(e){return""}};
 const th=k=>T[k]||T.blue;
+const imgOk=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
+function iconSrc(x){
+ const u=safeUrl(x.long)||safeUrl(x.short);if(!u)return[];
+ try{const o=new URL(u);if(o.hostname==="url.kr")return[];return[o.origin+"/apple-touch-icon.png",o.origin+"/favicon.ico"];}catch(e){return[];}
+}
+function iconHtml(x){
+ const l=esc((x.name||"?").trim().charAt(0).toUpperCase());
+ if(imgOk(x.img))return '<span class="ai"><img alt="" src="'+x.img+'"></span>';
+ const us=x.kind==="apk"?[]:iconSrc(x);
+ return '<span class="ai" data-l="'+l+'">'+(us.length?'<img alt="" src="'+esc(us[0])+'" data-n="1" data-u="'+esc(us[1]||"")+'">':l)+'</span>';
+}
+document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG"||!i.dataset.n)return;if(i.dataset.n==="1"&&i.dataset.u){i.dataset.n="2";i.src=i.dataset.u;return;}const p=i.parentNode;if(p)p.textContent=p.dataset.l||"";},true);
+const tag=x=>x.kind==="apk"?'<span class="tag">APK</span>':"";
 function setTheme(k){const t=th(k),r=document.documentElement.style;["bg","ink","sub","acc","line"].forEach(p=>r.setProperty("--"+p,t[p]));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.bg;}
 const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -41,10 +54,10 @@ function viewSubject(s){
 function viewHub(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<a class="li" href="index.html#/s/'+esc(s.slug)+'"><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n">'+esc(s.name)+'</div><div class="m">사이트 '+(s.sites||[]).length+'</div></div>'+CH+'</a>').join("");
- const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener"><div class="t"><div class="n">'+esc(x.name)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("");
+ const per=D.personal.filter(x=>siteUrl(x)).map(x=>'<a class="li" href="'+esc(siteUrl(x))+'" target="_blank" rel="noopener">'+iconHtml(x)+'<div class="t"><div class="n">'+esc(x.name)+tag(x)+'</div>'+(x.desc?'<div class="m">'+esc(x.desc)+'</div>':'')+'</div>'+CH+'</a>').join("");
  return '<div class="page"><div class="bar"><span></span><a class="txt" href="#/settings">설정</a></div><div class="head"><div class="term">'+esc(D.hub.title)+'</div><h1>허브</h1></div>'+
-  '<div class="sec">수업용</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
-  '<div class="sec">개인용</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
+  '<div class="sec">CLASS</div><div class="list">'+(subs||'<div class="empty">설정에서 과목을 추가하세요</div>')+'</div>'+
+  '<div class="sec">PERSONAL</div><div class="list">'+(per||'<div class="empty">설정에서 사이트를 추가하세요</div>')+'</div></div>';
 }
 
 /* ---------- owner: settings ---------- */
@@ -57,17 +70,22 @@ function viewSettings(){
  return '<div class="page">'+sbar("#/","허브")+'<div class="head"><h1>설정</h1></div>'+
   '<div class="list"><a class="li" href="#/settings/hub"><div class="t"><div class="n" style="font-size:16px">허브 이름 · 색</div></div>'+CH+'</a></div>'+
   '<div class="sec"><span>과목</span><button class="lnk" data-a="addsubj">+ 과목 추가</button></div><div class="list">'+subs+'</div>'+
-  '<div class="sec">개인용</div><div class="list"><a class="li" href="#/settings/personal"><div class="t"><div class="n" style="font-size:16px">개인용 사이트</div><div class="m">'+D.personal.length+'개</div></div>'+CH+'</a></div></div>';
+  '<div class="sec">PERSONAL</div><div class="list"><a class="li" href="#/settings/personal"><div class="t"><div class="n" style="font-size:16px">웹앱 · APK</div><div class="m">'+D.personal.length+'개</div></div>'+CH+'</a></div></div>';
 }
 function viewHubSettings(){
  setTheme(D.hub.theme);
  return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>허브</h1></div><div class="list">'+fld("허브 이름",'data-p="title"',D.hub.title)+'<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(D.hub.theme,"hubtheme")+'</div></div>';
 }
-function sitesBlock(list,title){
+function kindRows(x){
+ const k=x.kind==="apk"?"apk":"web";
+ return '<div class="fld"><label>종류</label><div class="kind"><button type="button" class="'+(k==="web"?'on':'')+'" data-a="kind" data-v="web" data-id="'+esc(x.id)+'">웹앱</button><button type="button" class="'+(k==="apk"?'on':'')+'" data-a="kind" data-v="apk" data-id="'+esc(x.id)+'">APK</button></div></div>'+
+  '<div class="fld"><label>아이콘</label><div class="icrow">'+iconHtml(x)+'<button type="button" class="lnk" data-a="pickicon" data-id="'+esc(x.id)+'">이미지 선택</button>'+(imgOk(x.img)?'<button type="button" class="lnk" style="color:var(--sub);font-weight:500" data-a="icclear" data-id="'+esc(x.id)+'">지우기</button>':(k==="web"?'<span class="m" style="margin:0">주소에서 자동</span>':''))+'<input type="file" accept="image/*" hidden data-file="'+esc(x.id)+'"></div></div>';
+}
+function sitesBlock(list,title,personal){
  const rows=list.map((x,i)=>{
   const open=ui.open===x.id;
-  let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'"><span class="no">'+num(i)+'</span><div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+'</div></div>'+CH+'</button>';
-  if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+
+  let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'<span class="no">'+num(i)+'</span>')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
+  if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+(personal?kindRows(x):'')+
    '<div class="acts"><button data-a="sitemove" data-v="-1" data-id="'+esc(x.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="sitemove" data-v="1" data-id="'+esc(x.id)+'"'+(i===list.length-1?' disabled':'')+'>아래로</button><button data-a="siteqr" data-id="'+esc(x.id)+'">QR</button><button class="danger" data-a="sitedel" data-id="'+esc(x.id)+'">삭제</button><button data-a="closesite" style="margin-left:auto;color:var(--ink);font-weight:600">완료</button></div></div>';
   return h+'</div>';
  }).join("");
@@ -81,11 +99,11 @@ function viewSubjectSettings(id){
   fld("과목 이름",'data-s="name"',s.name)+fld("학기",'data-s="term"',s.term)+fld("한 줄 소개 (선택)",'data-s="intro"',s.intro)+fld("짧은 주소 (선택)",'data-s="short"',s.short,"url.kr/…")+
   '<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(s.theme,"stheme")+
   '<div class="acts"><a class="lnk" href="index.html#/s/'+esc(s.slug)+'" style="font-weight:500;color:var(--sub)">학생 화면 보기</a><button data-a="subjqr" data-id="'+esc(s.id)+'">QR</button><button data-a="subjmove" data-v="-1" data-id="'+esc(s.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="subjmove" data-v="1" data-id="'+esc(s.id)+'"'+(i===D.subjects.length-1?' disabled':'')+'>아래로</button><button class="danger" data-a="subjdel" data-id="'+esc(s.id)+'">삭제</button></div></div>'+
-  sitesBlock(s.sites,"사이트")+'</div>';
+  sitesBlock(s.sites,"사이트",false)+'</div>';
 }
 function viewPersonalSettings(){
  setTheme(D.hub.theme);
- return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>개인용</h1></div>'+sitesBlock(D.personal,"사이트")+'</div>';
+ return '<div class="page">'+sbar("#/settings","설정")+'<div class="head"><h1>Personal</h1></div>'+sitesBlock(D.personal,"사이트",true)+'</div>';
 }
 
 /* ---------- render / route ---------- */
@@ -148,7 +166,15 @@ document.addEventListener("click",e=>{
  if(a==="closesite"){const x=curList().find(z=>z.id===ui.open);if(x&&(!x.name.trim()||(!safeUrl(x.short)&&!safeUrl(x.long)))){toast("이름과 주소를 적어 주세요");return;}ui.open=null;render();return;}
  if(a==="sitemove"){const l=curList(),x=l.find(z=>z.id===id);move(l,x,+v);dirty();render();return;}
  if(a==="sitedel"){const l=curList(),x=l.find(z=>z.id===id);if(x&&confirm("‘"+(x.name||"새 사이트")+"’ 을(를) 삭제할까요?")){l.splice(l.indexOf(x),1);ui.open=null;dirty();render();}return;}
+ if(a==="kind"){const x=curList().find(z=>z.id===id);if(x){x.kind=v;dirty();render();}return;}
+ if(a==="pickicon"){const f=document.querySelector('input[data-file="'+id+'"]');if(f)f.click();return;}
+ if(a==="icclear"){const x=curList().find(z=>z.id===id);if(x){x.img="";dirty();render();}return;}
  if(a==="siteqr"){const x=curList().find(z=>z.id===id);if(x)showQR(x.name||"QR",siteUrl(x));return;}
+});
+function shrink(file,max){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL("image/png"));};i.onerror=rej;i.src=URL.createObjectURL(file);});}
+document.addEventListener("change",async e=>{
+ const t=e.target;if(!t.dataset||!t.dataset.file)return;const f=t.files&&t.files[0];if(!f)return;
+ try{const d=await shrink(f,128);const x=curList().find(z=>z.id===t.dataset.file);if(x){x.img=d;dirty();render();}}catch(err){toast("이미지를 읽지 못했어요");}
 });
 document.addEventListener("input",e=>{
  const t=e.target;
