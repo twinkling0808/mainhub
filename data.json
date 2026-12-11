@@ -1,7 +1,7 @@
 {
  "hub": {
   "title": "Ayla's Main Hub",
-  "theme": "yellow",
+  "theme": "blue",
   "created": "2026-12",
   "updated": "2026-12-11"
  },
@@ -48,17 +48,6 @@
    ],
    "created": "2026-12",
    "updated": "2026-12-10"
-  },
-  {
-   "id": "rjc7tt",
-   "created": "2026-12-11",
-   "slug": "smxpayh",
-   "name": "새 과목",
-   "term": "",
-   "intro": "",
-   "short": "",
-   "theme": "blue",
-   "sites": []
   }
  ],
  "personal": [
