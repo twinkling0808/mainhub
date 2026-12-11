@@ -107,9 +107,9 @@
     },
     {
      "id": "sjrnl",
-     "name": "업무일지",
+     "name": "업무 및 실습일지",
      "short": "https://url.kr/95rcv4",
-     "long": "",
+     "long": "https://script.google.com/macros/s/AKfycbxvMetKljgVG1xrUMHfaMIu34aAW4ahGOa2VdAMscpQxqQdCdVbHz1_mkYzTEuoclWo/exec",
      "desc": "작성 후 PDF 제출·피드백",
      "icon": "",
      "mode": "icon",
