@@ -100,3 +100,15 @@ body.edit .blk.open{background:#FFFBEA;box-shadow:inset 3px 0 0 #FFD84D}
 body.edit .blk.open>.li{font-weight:600}
 body.edit .form .fld input{background:#fff}
 body.edit .stamp{padding:22px 6px 8px}
+/* theme colour band on viewing screens */
+.band{background:var(--ban);color:var(--onban)}
+.bar.band{padding-bottom:4px}
+.head.band{padding:18px 24px 26px;margin-bottom:6px}
+.band .back,.band .gear,.band .term,.band .intro{color:var(--onban);opacity:.85}
+.band .term i{background:var(--onban)}
+/* theme preview in settings */
+.pv{padding:0 18px 18px}
+.pvb{border-radius:12px 12px 0 0;padding:16px 16px 18px}
+.pvt{font-size:11.5px;opacity:.85}
+.pvn{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.pvl{border:1px solid;border-top:0;border-radius:0 0 12px 12px;padding:10px 16px;font-size:12.5px}
