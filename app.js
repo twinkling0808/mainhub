@@ -75,20 +75,22 @@ function viewHubSubject(id){
 }
 
 /* ---------- owner: settings ---------- */
-function sbar(href,label){return '<div class="bar"><a class="back" href="'+href+'">'+BK+esc(label)+'</a><button class="save'+(ui.dirty?'':' hide')+'" data-a="save">저장</button></div>';}
+const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+function sbar(href,label){return '<div class="ebar"><a class="back" href="'+href+'">'+BK+esc(label)+'</a><span class="emode">'+PEN+'설정 모드</span><button class="save'+(ui.dirty?'':' hide')+'" data-a="save">저장</button></div>';}
+const EHINT='<div class="ehint">여기서 바꾼 내용은 <b>저장</b>을 눌러야 실제 화면에 반영돼요.</div>';
 function swatches(cur,act){return '<div class="sw">'+Object.keys(T).map(k=>'<button type="button" class="'+(k===cur?'on':'')+'" style="background:'+T[k].ban+'" data-a="'+act+'" data-v="'+k+'" aria-label="'+esc(T[k].n)+'"></button>').join("")+'</div>';}
 function fld(label,attrs,val,ph){return '<div class="fld"><label>'+label+'</label><input type="text" '+attrs+' value="'+esc(val)+'"'+(ph?' placeholder="'+ph+'"':'')+'></div>';}
 function viewSettings(){
  setTheme(D.hub.theme);
  const subs=D.subjects.map(s=>'<a class="li" href="#/settings/s/'+esc(s.id)+'"><span class="dt" style="background:'+th(s.theme).acc+'"></span><div class="t"><div class="n" style="font-size:16px">'+esc(s.name)+'</div></div>'+CH+'</a>').join("");
- return '<div class="page">'+sbar("#/","Hub")+'<div class="head"><h1>Settings</h1></div>'+
+ return '<div class="page">'+sbar("#/","Hub")+'<div class="head"><h1>Settings</h1>'+EHINT+'</div>'+
   '<div class="list"><a class="li" href="#/settings/hub"><div class="t"><div class="n" style="font-size:16px">허브 이름 · 색</div></div>'+CH+'</a></div>'+
   '<div class="sec"><span>과목</span><button class="lnk" data-a="addsubj">+ 과목 추가</button></div><div class="list">'+subs+'</div>'+
   '<div class="sec">PERSONAL</div><div class="list"><a class="li" href="#/settings/personal"><div class="t"><div class="n" style="font-size:16px">웹앱 · APK</div><div class="m">'+D.personal.length+'개</div></div>'+CH+'</a></div></div>';
 }
 function viewHubSettings(){
  setTheme(D.hub.theme);
- return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Hub</h1></div><div class="list">'+fld("허브 이름",'data-p="title"',D.hub.title)+'<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(D.hub.theme,"hubtheme")+'</div></div>';
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Hub</h1>'+EHINT+'</div><div class="list">'+fld("허브 이름",'data-p="title"',D.hub.title)+'<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(D.hub.theme,"hubtheme")+'</div></div>';
 }
 function kindRows(x){
  const k=x.kind==="apk"?"apk":"web";
@@ -98,7 +100,7 @@ function kindRows(x){
 function sitesBlock(list,title,personal){
  const rows=list.map((x,i)=>{
   const open=ui.open===x.id;
-  let h='<div class="blk"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
+  let h='<div class="blk'+(open?' open':'')+'"><button type="button" class="li" data-a="opensite" data-id="'+esc(x.id)+'">'+(personal?iconHtml(x):'')+'<div class="t"><div class="n" style="font-size:16px">'+esc(x.name||"새 사이트")+tag(x)+'</div></div>'+CH+'</button>';
   if(open)h+='<div class="form">'+fld("이름",'data-k="name" data-id="'+esc(x.id)+'"',x.name)+fld("짧은 주소",'data-k="short" data-id="'+esc(x.id)+'"',x.short,"url.kr/…")+fld("긴 주소 (선택)",'data-k="long" data-id="'+esc(x.id)+'"',x.long)+fld("한 줄 설명 (선택)",'data-k="desc" data-id="'+esc(x.id)+'"',x.desc)+(personal?kindRows(x):'')+stamp(x)+
    '<div class="acts"><button data-a="sitemove" data-v="-1" data-id="'+esc(x.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="sitemove" data-v="1" data-id="'+esc(x.id)+'"'+(i===list.length-1?' disabled':'')+'>아래로</button><button data-a="siteqr" data-id="'+esc(x.id)+'">QR</button><button class="danger" data-a="sitedel" data-id="'+esc(x.id)+'">삭제</button><button data-a="closesite" style="margin-left:auto;color:var(--ink);font-weight:600">완료</button></div></div>';
   return h+'</div>';
@@ -109,7 +111,7 @@ function viewSubjectSettings(id){
  const s=subj(id);if(!s){location.hash="#/settings";return"";}
  setTheme(s.theme);
  const i=D.subjects.indexOf(s);
- return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>'+esc(s.name)+'</h1></div><div class="list">'+
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>'+esc(s.name)+'</h1>'+EHINT+'</div><div class="list">'+
   fld("과목 이름",'data-s="name"',s.name)+fld("학기",'data-s="term"',s.term)+fld("한 줄 소개 (선택)",'data-s="intro"',s.intro)+fld("짧은 주소 (선택)",'data-s="short"',s.short,"url.kr/…")+
   '<div class="fld" style="padding-bottom:0"><label>색 테마</label></div>'+swatches(s.theme,"stheme")+
   '<div class="acts"><a class="lnk" href="index.html#/s/'+esc(s.slug)+'" style="font-weight:500;color:var(--sub)">학생 화면 보기</a><button data-a="subjqr" data-id="'+esc(s.id)+'">QR</button><button data-a="subjmove" data-v="-1" data-id="'+esc(s.id)+'"'+(i===0?' disabled':'')+'>위로</button><button data-a="subjmove" data-v="1" data-id="'+esc(s.id)+'"'+(i===D.subjects.length-1?' disabled':'')+'>아래로</button><button class="danger" data-a="subjdel" data-id="'+esc(s.id)+'">삭제</button></div></div>'+
@@ -117,7 +119,7 @@ function viewSubjectSettings(id){
 }
 function viewPersonalSettings(){
  setTheme(D.hub.theme);
- return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Personal</h1></div>'+sitesBlock(D.personal,"사이트",true)+'</div>';
+ return '<div class="page">'+sbar("#/settings","Settings")+'<div class="head"><h1>Personal</h1>'+EHINT+'</div>'+sitesBlock(D.personal,"사이트",true)+'</div>';
 }
 
 /* ---------- render / route ---------- */
@@ -138,6 +140,8 @@ function render(){
   else out=viewHub();
  }
  if(OWNER&&h.indexOf("/settings")===0){const st=stamp(h.indexOf("/settings/s/")===0?metaOf():D.hub);const i=out.lastIndexOf("</div>");out=out.slice(0,i)+st+out.slice(i);}
+ const ed=OWNER&&h.indexOf("/settings")===0;document.body.classList.toggle("edit",ed);
+ if(ed){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2B2F36";}
  app.innerHTML=out;
 }
 window.addEventListener("hashchange",()=>{ui.open=null;render();window.scrollTo(0,0);});
